@@ -5,8 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "fifo.h"
 
 static void pinit_ops(void) {
@@ -34,7 +33,7 @@ static void pinit_ops(void) {
 	fifo_pinit(&fifo, sizeof(value), capacity);
 	assert(fifo.err == FIFO_ERR_OK && fifo.n == capacity && fifo.len == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # EXPLICIT GROWTH OF A PARTIALLY FULL WRAPPED QUEUE #
 
@@ -65,7 +64,7 @@ static void pinit_ops(void) {
 	assert(fifo.len == 0U);
 
 	fifo_destroy(&fifo, false);
-	printf("PASS\n");
+	PASS();
 }
 
 static bool int_ops(void) {
@@ -106,7 +105,7 @@ static bool int_ops(void) {
 		assert(memcmp(&value, &i, sizeof(value)) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # GROWTH AFTER WRAPAROUND #
 
@@ -122,7 +121,7 @@ static bool int_ops(void) {
 	assert(fifo->len == target_size - removed);
 	assert(fifo->n > capacity);
 
-	printf("PASS\n");
+	PASS();
 
 	// # FIFO ORDER AFTER GROWTH #
 
@@ -144,7 +143,7 @@ static bool int_ops(void) {
 	fifo_pop(fifo, &value);
 	assert(fifo->err == FIFO_ERR_EMPTY);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REUSE ACROSS HEAD AND TAIL WRAPAROUND #
 
@@ -165,7 +164,7 @@ static bool int_ops(void) {
 		assert(memcmp(&value, &input, sizeof(value)) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

@@ -5,8 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "arena.h"
 
 static bool alloc_ops(void) {
@@ -37,7 +36,7 @@ static bool alloc_ops(void) {
 	assert(are->n == capacity);
 	assert(are->len == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # NONOVERLAPPING ALLOCATIONS #
 
@@ -73,7 +72,7 @@ static bool alloc_ops(void) {
 	assert(memcmp(b, second, sizeof(second)) == 0);
 	assert(memcmp(c, third, sizeof(third)) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # RESET REUSES THE FIRST ADDRESS #
 
@@ -103,7 +102,7 @@ static bool alloc_ops(void) {
 	assert(are->len == capacity);
 	assert(are->n == capacity);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -159,7 +158,7 @@ static bool capacity_ops(void) {
 	assert(are->len == used);
 	assert(first[used - 1U] == fill);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REMAINING SPACE AFTER FAILED ALLOCATIONS #
 
@@ -184,7 +183,7 @@ static bool capacity_ops(void) {
 	assert(are->len == 0U);
 	assert(are->n == capacity);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REINITIALIZE THE SAME ARENA WITH A SMALLER CAPACITY #
 
@@ -203,7 +202,7 @@ static bool capacity_ops(void) {
 	assert(alloc != NULL && are->err == ARENA_ERR_OK);
 	assert(are->len == remaining);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
+#include "helper.h"
 
 static void *test_malloc(const size_t size);
 
@@ -74,7 +74,7 @@ static bool slot_ops(void) {
 		goto POOL_SLOT_OPS_TEARDOWN;
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # DISTINCT WRITABLE SLOTS #
 
@@ -99,7 +99,7 @@ static bool slot_ops(void) {
 		assert(memcmp(slots[i], values[i], chunk) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # ALLOCATION FROM A FULL POOL #
 
@@ -125,7 +125,7 @@ static bool slot_ops(void) {
 	assert(slot == NULL);
 	assert(pool->err != POOL_ERR_OK);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REUSE THE RELEASED SLOT #
 
@@ -155,7 +155,7 @@ static bool slot_ops(void) {
 	assert(slot == NULL);
 	assert(pool->err != POOL_ERR_OK);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REINITIALIZE A FULL POOL WITH ONE SLOT #
 
@@ -174,7 +174,7 @@ static bool slot_ops(void) {
 	assert(slots[0] == NULL && pool->err == POOL_ERR_INTERNAL);
 	assert(memcmp(slot, replacement, chunk) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -229,7 +229,7 @@ static bool node_ops(void) {
 		}
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REPLACE THE MIDDLE NODE IN PLACE #
 
@@ -263,7 +263,7 @@ static bool node_ops(void) {
 
 	assert(node == NULL);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -301,7 +301,7 @@ static bool align_ops(void) {
 		assert((uintptr_t)slot % align == 0U);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -339,7 +339,7 @@ static void init_error_ops(void) {
 		pool_destroy(pool, true);
 		pool = NULL;
 
-		printf("PASS\n");
+		PASS();
 	}
 
 	// # FREE-LIST OVERFLOW BEFORE ALLOCATION #
@@ -361,7 +361,7 @@ static void init_error_ops(void) {
 
 	pool_destroy(pool, true);
 
-	printf("PASS\n");
+	PASS();
 }
 
 int main(void) {

@@ -4,8 +4,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "hashmap.h"
 
 static void pinit_ops(void) {
@@ -30,7 +29,7 @@ static void pinit_ops(void) {
 	hashmap_pinit(&map, capacity);
 	assert(map.err == HASHMAP_ERR_OK && map.n == capacity);
 
-	printf("PASS\n");
+	PASS();
 
 	// # EXPLICIT GROWTH AFTER DELETION #
 
@@ -54,7 +53,7 @@ static void pinit_ops(void) {
 	}
 
 	hashmap_destroy(&map, false);
-	printf("PASS\n");
+	PASS();
 }
 
 static bool int_ops_no_grow(void) {
@@ -81,7 +80,7 @@ static bool int_ops_no_grow(void) {
 	printf("%sChecking post-init size...", prefix);
 	assert(hmap->n == hmap_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # INSERT INTEGER KEYS WITHOUT GROWTH #
 

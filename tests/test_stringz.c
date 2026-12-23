@@ -5,8 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "stringz.h"
 
 typedef struct {
@@ -56,7 +55,7 @@ static bool init_ops(void) {
 	assert(strcmp(actual, "hello") == 0);
 	text[0] = 'h';
 
-	printf("PASS\n");
+	PASS();
 
 	// # READ AT AND BEYOND THE STRING BOUNDS #
 
@@ -83,7 +82,7 @@ static bool init_ops(void) {
 	assert(size == len);
 	assert(strcmp(actual, "Hello") == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	string_destroy(str, true);
 	str = NULL;
@@ -104,7 +103,7 @@ static bool init_ops(void) {
 	assert(value == '\0');
 	assert(strcmp(actual, "") == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	string_destroy(str, true);
 	str = NULL;
@@ -124,7 +123,7 @@ static bool init_ops(void) {
 	assert(memcmp(actual, bytes, sizeof(bytes)) == 0);
 	assert(actual[sizeof(bytes)] == '\0');
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -171,7 +170,7 @@ static bool copy_ops(void) {
 		assert(strcmp(actual, replacements[i]) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # SELF-COPY AND OVERLAPPING SUFFIX #
 
@@ -194,7 +193,7 @@ static bool copy_ops(void) {
 	assert(len == sizeof("bcdef") - 1U);
 	assert(strcmp(actual, "bcdef") == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # COPY STOPS AT THE FIRST NULL #
 
@@ -234,7 +233,7 @@ static bool copy_ops(void) {
 	value = string_get(dup, 0U);
 	assert(value == 'a');
 
-	printf("PASS\n");
+	PASS();
 
 	// # REINITIALIZE IN PLACE FROM A DUPLICATE AND RELEASE THE SOURCE #
 
@@ -252,7 +251,7 @@ static bool copy_ops(void) {
 	actual = string_cstr(dest);
 	assert(len == sizeof(expected) - 1U && strcmp(actual, expected) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -319,7 +318,7 @@ static bool cat_ops(void) {
 		assert(strcmp(actual, inputs[i]) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # JOIN WITH NO INPUT STRINGS #
 
@@ -335,7 +334,7 @@ static bool cat_ops(void) {
 	assert(len == 0U);
 	assert(actual[0] == '\0');
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -419,7 +418,7 @@ static bool search_ops(void) {
 	index = string_rchr(str, 'a', end + 1U);
 	assert(str->err == STRING_ERR_IVARG && index == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # FIRST AND SECOND SUBSTRING MATCHES #
 
@@ -447,7 +446,7 @@ static bool search_ops(void) {
 	index = string_string(str, needle, end + 1U);
 	assert(str->err == STRING_ERR_IVARG && index == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # DISTINCT AND EQUAL STRING COMPARISONS #
 
@@ -462,7 +461,7 @@ static bool search_ops(void) {
 	cmp = string_cmp(needle, other);
 	assert(cmp == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # PREFIX ORDERING #
 
@@ -473,7 +472,7 @@ static bool search_ops(void) {
 	cmp = string_cmp(str, needle);
 	assert(cmp > 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # EMPTY SUBSTRING IS INVALID RATHER THAN ABSENT #
 
@@ -505,7 +504,7 @@ static bool search_ops(void) {
 		index = string_string(overlap, pattern, 2U);
 		assert(overlap->err == STRING_ERR_NOTFOUND && index == 0U);
 
-		printf("PASS\n");
+		PASS();
 
 		string_destroy(pattern, true);
 		pattern = NULL;
@@ -561,7 +560,7 @@ static bool cspn_ops(void) {
 	span = string_cspn(str, reject);
 	assert(str->err == STRING_ERR_OK && span == 2U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # FULL SPAN CLEARS A PREVIOUS MISS #
 
@@ -573,7 +572,7 @@ static bool cspn_ops(void) {
 	span = string_cspn(str, reject);
 	assert(str->err == STRING_ERR_OK && span == sizeof(bytes));
 
-	printf("PASS\n");
+	PASS();
 
 	// # FIRST REJECTED BYTE REGARDLESS OF SET ORDER OR DUPLICATES #
 
@@ -590,7 +589,7 @@ static bool cspn_ops(void) {
 		assert(str->err == STRING_ERR_OK && span == strcspn(cases[i].text, cases[i].needle));
 	}
 
-	printf("PASS\n");
+	PASS();
 	ret = true;
 
 STRING_CSPN_OPS_TEARDOWN:
@@ -628,7 +627,7 @@ static bool cmp_ops(void) {
 		cmp = string_cmp(words[i], words[i - 1U]);
 		assert(cmp < 0);
 
-		printf("PASS\n");
+		PASS();
 	}
 
 	ret = true;
@@ -699,7 +698,7 @@ static bool token_ops(void) {
 		tokens = NULL;
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # MISSING DELIMITER RETURNS THE ENTIRE STRING #
 
@@ -718,7 +717,7 @@ static bool token_ops(void) {
 	string_fields_destroy(tokens, len, true);
 	tokens = NULL;
 
-	printf("PASS\n");
+	PASS();
 
 	// # EMBEDDED NULL AS DELIMITER #
 
@@ -737,7 +736,7 @@ static bool token_ops(void) {
 	actual = string_cstr(&tokens[1]);
 	assert(strcmp(actual, "b") == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # EMBEDDED NULL IN AN OPERAND AND A SEPARATOR #
 
@@ -765,7 +764,7 @@ static bool token_ops(void) {
 	string_fields_destroy(tokens, len, true);
 	tokens = NULL;
 
-	printf("PASS\n");
+	PASS();
 
 	// # TOKEN START PAST THE END #
 
@@ -776,7 +775,7 @@ static bool token_ops(void) {
 	assert(str->err == STRING_ERR_IVARG);
 	assert(len == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # NON-OVERLAPPING MULTIBYTE DELIMITERS #
 
@@ -798,7 +797,7 @@ static bool token_ops(void) {
 		assert(strcmp(actual, multi[i]) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # JOIN SPLIT FIELDS AFTER REPLACING THE SOURCE #
 
@@ -817,7 +816,7 @@ static bool token_ops(void) {
 	actual = string_cstr(joined);
 	assert(strcmp(actual, "aaabaaaa") == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

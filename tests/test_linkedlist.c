@@ -4,8 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "linkedlist.h"
 
 static void pinit_ops(void) {
@@ -44,7 +43,7 @@ static void pinit_ops(void) {
 	assert(ll.err == LL_ERR_OK && value == &second);
 
 	linkedlist_destroy(&ll, false);
-	printf("PASS\n");
+	PASS();
 }
 
 static bool int_ops_no_grow(void) {
@@ -73,7 +72,7 @@ static bool int_ops_no_grow(void) {
 	assert(ll->n == LINKEDLIST_SIZE);
 	assert(ll->len == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # SEARCH AND REMOVE ON AN EMPTY LIST #
 
@@ -86,7 +85,7 @@ static bool int_ops_no_grow(void) {
 	linkedlist_remove(ll, &missing, sizeof(missing));
 	assert(ll->err == LL_ERR_EMPTY);
 
-	printf("PASS\n");
+	PASS();
 
 	// # FILL TO CAPACITY WITHOUT GROWTH #
 
@@ -106,7 +105,7 @@ static bool int_ops_no_grow(void) {
 	assert(ll->len == LINKEDLIST_SIZE);
 	assert(ll->n == LINKEDLIST_SIZE);
 
-	printf("PASS\n");
+	PASS();
 
 	// # LOOK UP EVERY INSERTED VALUE #
 
@@ -118,7 +117,7 @@ static bool int_ops_no_grow(void) {
 		assert(memcmp(value, &data[i], sizeof(data[i])) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REMOVE THE MIDDLE NODE #
 
@@ -136,7 +135,7 @@ static bool int_ops_no_grow(void) {
 	assert(value == NULL);
 	assert(ll->err == LL_ERR_NOFND);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REMOVE THE REMAINING NODES FROM THE TAIL #
 
@@ -160,7 +159,7 @@ static bool int_ops_no_grow(void) {
 		assert(ll->err == LL_ERR_NOFND);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REUSE AN EMPTIED LIST #
 
@@ -178,7 +177,7 @@ static bool int_ops_no_grow(void) {
 	assert(value != NULL);
 	assert(memcmp(value, &data[middle], sizeof(data[middle])) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -227,7 +226,7 @@ static bool int_ops_grow(void) {
 		goto LINKEDLIST_INT_OPS_GROW_TEARDOWN;
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REUSE THE FREED NODE BEFORE GROWING AGAIN #
 
@@ -244,7 +243,7 @@ static bool int_ops_grow(void) {
 	assert(ll->len == target_size - 1U);
 	assert(ll->n > fill_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # DELETED AND SURVIVING KEYS AFTER GROWTH #
 
@@ -260,7 +259,7 @@ static bool int_ops_grow(void) {
 		assert(memcmp(value, &data[i], sizeof(data[i])) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REINSERT THE REMOVED KEY USING THE REBUILT FREE LIST #
 
@@ -277,7 +276,7 @@ static bool int_ops_grow(void) {
 	assert(value != NULL);
 	assert(memcmp(value, &data[0], sizeof(data[0])) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REMOVE ALL NODES AFTER GROWTH #
 
@@ -296,7 +295,7 @@ static bool int_ops_grow(void) {
 		assert(ll->err == LL_ERR_NOFND);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

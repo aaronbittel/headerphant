@@ -4,9 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
 #include <unistd.h>
 
+#include "helper.h"
 #include "stringz.h"
 #include "filez.h"
 #include "csv.h"
@@ -62,7 +62,7 @@ static bool pinit_ops(void) {
 	field = string_cstr(&row[len - 1U]);
 	assert(strcmp(field, "i") == 0);
 
-	printf("PASS\n");
+	PASS();
 	ret = true;
 
 CSV_PINIT_TEARDOWN:
@@ -192,7 +192,7 @@ static bool write_ops(const char *const sep, string_t *const escape,
 	assert(len == size);
 	assert(memcmp(buff, expected, len) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

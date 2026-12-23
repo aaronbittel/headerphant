@@ -7,8 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "bloom.h"
 
 typedef struct {
@@ -54,7 +53,7 @@ static bool bit_ops(void) {
 		assert(bloom_get_bit(bloom, i) == (i == 0U || i == 7U || i == 8U || i == 23U));
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	bloom_destroy(bloom, true);
 	return true;
@@ -116,7 +115,7 @@ static bool string_bits(void) {
 		assert(bloom_get_bit(bloom, i) == (hello_bits[i] || world_bits[i]));
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	bloom_destroy(bloom, true);
 	return true;
@@ -146,7 +145,7 @@ static bool binary_ops(void) {
 	bloom->nhash = BLOOM_PROBES;
 	assert(!bloom_get(bloom, key, sizeof(key)));
 
-	printf("PASS\n");
+	PASS();
 
 	// # EMBEDDED NULLS AND EXPLICIT KEY LENGTH #
 
@@ -160,7 +159,7 @@ static bool binary_ops(void) {
 	assert(!bloom_get(bloom, copy, sizeof(key)));
 	copy[1] = key[1];
 
-	printf("PASS\n");
+	PASS();
 
 	// # BINARY KEY COLLISION IN A 24-BIT FILTER #
 
@@ -175,7 +174,7 @@ static bool binary_ops(void) {
 
 	assert(bloom_get(bloom, key, sizeof(key)));
 
-	printf("PASS\n");
+	PASS();
 
 	bloom_destroy(bloom, true);
 	return true;
@@ -241,7 +240,7 @@ static bool long_keys(void) {
 	key[sizeof(key) - 1U] = 0U;
 	assert(bloom_get(bloom, key, sizeof(key)));
 
-	printf("PASS\n");
+	PASS();
 
 	bloom_destroy(bloom, true);
 	return true;
@@ -310,7 +309,7 @@ static bool membership_ops(const size_t hashes) {
 		assert(!bloom_get(bloom, strings[i], strlen(strings[i])));
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # STRING AND INTEGER MEMBERSHIP AT INCREASING LOADS #
 
@@ -350,7 +349,7 @@ static bool membership_ops(const size_t hashes) {
 
 	assert(memcmp(snapshot, bloom->backer, sizeof(snapshot)) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -373,7 +372,7 @@ int main(void) {
 	assert(fnv("", 0U) == UINT64_C(0xcbf29ce484222325));
 	assert(fnv("hello", sizeof("hello") - 1U) == UINT64_C(0xa430d84680aabd0b));
 
-	printf("PASS\n");
+	PASS();
 
 	if (!bit_ops() || !string_bits() || !binary_ops()) {
 		fprintf(stderr, "MAIN: bloom bit test failed.\n");
@@ -391,7 +390,7 @@ int main(void) {
 		}
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	if (!long_keys()) {
 		fprintf(stderr, "MAIN: bloom long key test failed.\n");

@@ -6,7 +6,6 @@
 #include <string.h>
 
 #include <fcntl.h>
-#include <stdio.h>
 #include <unistd.h>
 
 #include <arpa/inet.h>
@@ -14,6 +13,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 
+#include "helper.h"
 #include "socket.h"
 
 enum { SOCKET_TEST_PORT = 0x1234U, SOCKET_TEST_BACKLOG = 1 };
@@ -66,7 +66,7 @@ static bool invalid_ops(void) {
 	free(sock);
 	sock = NULL;
 
-	printf("PASS\n");
+	PASS();
 
 	// # MALFORMED IPV4 ADDRESS #
 
@@ -81,7 +81,7 @@ static bool invalid_ops(void) {
 	free(sock);
 	sock = NULL;
 
-	printf("PASS\n");
+	PASS();
 
 	// # EMPTY UNIX CLIENT PATH #
 
@@ -96,7 +96,7 @@ static bool invalid_ops(void) {
 	free(sock);
 	sock = NULL;
 
-	printf("PASS\n");
+	PASS();
 
 	// # MISSING UNIX SERVER PATH #
 
@@ -109,7 +109,7 @@ static bool invalid_ops(void) {
 	assert(sock->err == SOCKET_ERR_IVARG);
 	assert(sock->my_fd == -1);
 
-	printf("PASS\n");
+	PASS();
 
 	// # CONNECT WITH AN INVALID DESCRIPTOR #
 
@@ -124,7 +124,7 @@ static bool invalid_ops(void) {
 	assert(status == -1 && errno == EBADF);
 
 	free(sock);
-	printf("PASS\n");
+	PASS();
 	return true;
 }
 
@@ -159,7 +159,7 @@ static bool rx_ops(void) {
 	assert(rx_len == -1 && errno == EBADF);
 	assert(sock->err == SOCKET_ERR_FATAL);
 
-	printf("PASS\n");
+	PASS();
 
 	// # NONBLOCKING RECEIVE WITHOUT PENDING DATA #
 
@@ -192,7 +192,7 @@ static bool rx_ops(void) {
 	assert(sock->err == SOCKET_ERR_OK);
 	assert(memcmp(buff, data, sizeof(data)) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # END OF STREAM AFTER PEER SHUTDOWN #
 
@@ -209,7 +209,7 @@ static bool rx_ops(void) {
 	assert(rx_len == 0);
 	assert(sock->err == SOCKET_ERR_OK);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -300,7 +300,7 @@ static bool client_ops(const socket_case_t *const test, const char *const path, 
 		assert(ntohs(client->s_in.sin_port) == SOCKET_TEST_PORT);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -381,7 +381,7 @@ static bool server_ops(const socket_case_t *const test, const char *const path, 
 
 	assert((listening != 0) == (test->kind == SOCK_STREAM));
 
-	printf("PASS\n");
+	PASS();
 
 	// # CONNECT AND ACCEPT A UNIX CLIENT #
 
@@ -407,7 +407,7 @@ static bool server_ops(const socket_case_t *const test, const char *const path, 
 
 		close(peer);
 
-		printf("PASS\n");
+		PASS();
 	}
 
 	ret = true;
@@ -502,7 +502,7 @@ static bool connect_ops(const socket_case_t *const test, char *const path) {
 	assert(peer_len == len);
 	assert(memcmp(&peer, addr, len) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

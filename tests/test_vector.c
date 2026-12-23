@@ -5,8 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
-
+#include "helper.h"
 #include "vector.h"
 
 static void pinit_ops(void) {
@@ -44,7 +43,7 @@ static void pinit_ops(void) {
 	assert(value != NULL && memcmp(value, word, sizeof(word)) == 0);
 
 	vector_destroy(&vec, false);
-	printf("PASS\n");
+	PASS();
 }
 
 static bool int_ops_no_grow(void) {
@@ -70,7 +69,7 @@ static bool int_ops_no_grow(void) {
 	printf("%sChecking post-init size...", prefix);
 	assert(vec->n == vec_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # POP FROM AN EMPTY VECTOR #
 
@@ -81,7 +80,7 @@ static bool int_ops_no_grow(void) {
 
 	assert(vec->len == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # INVALID READ AND WRITE ON AN EMPTY VECTOR #
 
@@ -94,7 +93,7 @@ static bool int_ops_no_grow(void) {
 	vector_set(vec, 0U, &set);
 	assert(vec->err == VECTOR_ERR_IVARG);
 
-	printf("PASS\n");
+	PASS();
 
 	// # FILL TO CAPACITY WITHOUT GROWTH #
 
@@ -116,7 +115,7 @@ static bool int_ops_no_grow(void) {
 		goto VECTOR_INT_OPS_NO_GROW_TEARDOWN;
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # LENGTH AND CAPACITY AFTER REPLACEMENT #
 
@@ -124,7 +123,7 @@ static bool int_ops_no_grow(void) {
 	assert(vec->len == vec_size);
 	assert(vec->n == vec_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # READ BACK ALL INTEGERS INCLUDING THE REPLACEMENT #
 
@@ -137,7 +136,7 @@ static bool int_ops_no_grow(void) {
 		assert(memcmp(value, &expected, sizeof(expected)) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -179,14 +178,14 @@ static bool int_ops_grow(void) {
 	printf("%sChecking post-add size grew...", prefix);
 	assert(vec->n >= vec_target_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # LENGTH AFTER GROWTH #
 
 	printf("%sChecking post-add length...", prefix);
 	assert(vec->len == vec_target_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # POP INTEGERS IN REVERSE INSERTION ORDER #
 
@@ -205,21 +204,21 @@ static bool int_ops_grow(void) {
 		}
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # CAPACITY SHRINKS AFTER REMOVAL #
 
 	printf("%sChecking post-remove size shrunk...", prefix);
 	assert(vec->n < vec_target_size);
 
-	printf("PASS\n");
+	PASS();
 
 	// # ZERO LENGTH AFTER THE LAST POP #
 
 	printf("%sChecking post-remove length...", prefix);
 	assert(vec->len == 0U);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REJECT LOOKUP AFTER THE LAST POP #
 
@@ -229,14 +228,14 @@ static bool int_ops_grow(void) {
 	assert(value == NULL);
 	assert(vec->err == VECTOR_ERR_IVARG);
 
-	printf("PASS\n");
+	PASS();
 
 	// # BACKING STORAGE SIZE AFTER SHRINK #
 
 	printf("%sChecking backing size after shrink...", prefix);
 	assert(vec->total_s == vec->n * vec->elem_s);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REUSE THE INTEGER VECTOR AFTER SHRINK #
 
@@ -253,7 +252,7 @@ static bool int_ops_grow(void) {
 	assert(value != NULL);
 	assert(memcmp(value, &replacement, sizeof(replacement)) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -306,14 +305,14 @@ static bool string_ops(void) {
 		goto VECTOR_STRING_OPS_TEARDOWN;
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # STRING COUNT AFTER REPLACEMENT #
 
 	printf("%sChecking post-add length...", prefix);
 	assert(vec->len == word_count);
 
-	printf("PASS\n");
+	PASS();
 
 	// # POP STRINGS IN REVERSE INSERTION ORDER #
 
@@ -333,7 +332,7 @@ static bool string_ops(void) {
 		assert(vec->total_s == vec->n * elem_s);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REUSE THE STRING VECTOR AFTER SHRINK #
 
@@ -351,7 +350,7 @@ static bool string_ops(void) {
 	assert(value != NULL);
 	assert(memcmp(value, words[0], elem_s) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 

@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stdio.h>
 #include <unistd.h>
 
 #include <sys/stat.h>
 
+#include "helper.h"
 #include "stringz.h"
 #include "filez.h"
 
@@ -64,7 +64,7 @@ static bool init_ops(void) {
 	path[0] = '.';
 	mode[0] = 'r';
 
-	printf("PASS\n");
+	PASS();
 
 	// # REPEATED DESTRUCTION #
 
@@ -79,7 +79,7 @@ static bool init_ops(void) {
 	filez_destroy(NULL, false);
 	filez_destroy(NULL, true);
 
-	printf("PASS\n");
+	PASS();
 
 	// # FAILED OPEN AND DESTRUCTION #
 
@@ -96,7 +96,7 @@ static bool init_ops(void) {
 	filez_destroy(missing, false);
 	assert(missing->err == FILE_ERR_OK);
 
-	printf("PASS\n");
+	PASS();
 
 	// # REOPEN IN PLACE AFTER A FAILED OPEN #
 
@@ -120,7 +120,7 @@ static bool init_ops(void) {
 	filez_destroy(missing, true);
 	missing = NULL;
 
-	printf("PASS\n");
+	PASS();
 
 	return true;
 }
@@ -167,7 +167,7 @@ static bool bulk_read(void) {
 		assert(strcmp(actual, expected[i]) == 0);
 	}
 
-	printf("PASS\n");
+	PASS();
 
 	// # REWIND AFTER BULK READ #
 
@@ -182,7 +182,7 @@ static bool bulk_read(void) {
 	actual = string_cstr(first);
 	assert(strcmp(actual, expected[0]) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # SECOND BULK READ PRESERVES THE ORIGINAL LINES #
 
@@ -195,7 +195,7 @@ static bool bulk_read(void) {
 	actual = string_cstr(&lines[0]);
 	assert(strcmp(actual, expected[0]) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -240,7 +240,7 @@ static bool long_line(void) {
 	assert(size == (size_t)len);
 	assert(strcmp(actual, expected) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -310,7 +310,7 @@ static bool line_bounds(void) {
 
 	assert(feof(file->fp));
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
@@ -353,7 +353,7 @@ static bool empty_file(void) {
 	assert(file->lines == NULL);
 	filez_destroy(file, true);
 
-	printf("PASS\n");
+	PASS();
 
 	return true;
 }
@@ -402,7 +402,7 @@ static bool write_ops(void) {
 	assert(len == sizeof(expected) - 1U);
 	assert(memcmp(buff, expected, len) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # WRITELN APPENDS ONE NEWLINE EVEN WHEN THE INPUT ENDS IN ONE #
 
@@ -429,7 +429,7 @@ static bool write_ops(void) {
 	assert(len == sizeof(lines) - 1U);
 	assert(memcmp(buff, lines, len) == 0);
 
-	printf("PASS\n");
+	PASS();
 
 	// # WRITE TO A CLOSED STREAM #
 
@@ -439,7 +439,7 @@ static bool write_ops(void) {
 	filez_write(file, first, true);
 	assert(file->err == FILE_ERR_CLOSED);
 
-	printf("PASS\n");
+	PASS();
 
 	ret = true;
 
