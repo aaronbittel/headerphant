@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include <limits.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stddef.h>
 
@@ -59,7 +59,7 @@ typedef struct pool_s {
  * @post On allocation failure, release partial storage and set err to POOL_ERR_ALLOC.
  */
 static inline void pool_pinit(pool_t *const pool, const size_t n, const size_t chunk) {
-    if (n == 0 || chunk == 0 || n > INT_MAX / chunk) {
+    if (n == 0 || chunk == 0 || n > SIZE_MAX / chunk) {
         pool->err = POOL_ERR_IVARG;
         return;
     }
