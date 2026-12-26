@@ -1,10 +1,13 @@
 CFLAGS = -std=gnu11 -Wall -Wextra -Wno-unused-parameter -pedantic -g -Idsa -Iutil -Inet
+CC = gcc
 CXXSTD = -std=c++17
 CXXFLAGS = $(CXXSTD) -Wall -Wextra -pedantic -g
 BENCH_FLAGS = -O2 -Iperfo/c -MMD -MP
 GO = go
 
-.PHONY: all test bench potholez
+BUILD = build
+
+.PHONY: all clean test bench potholez
 
 all: test potholez
 
@@ -14,149 +17,152 @@ test: test_arena test_bloom test_csv test_fifo test_filez test_hashmap test_link
 bench:
 	python3 perfo/bench.py $(BENCH_ARGS)
 
-build:
-	mkdir -p build
+$(BUILD):
+	mkdir -p $@
 
-potholez: build/potholez
-build/potholez: game/potholez.c util/arena.h util/filez.h util/stringz.h \
-                dsa/fifo.h dsa/hashmap.h dsa/vector.h | build
-	$(CC) $(CFLAGS) game/potholez.c -o build/potholez
+clean:
+	@$(RM) $(BUILD)/*
+
+potholez: $(BUILD)/potholez
+$(BUILD)/potholez: game/potholez.c util/arena.h util/filez.h util/stringz.h \
+                dsa/fifo.h dsa/hashmap.h dsa/vector.h | $(BUILD)
+	$(CC) $(CFLAGS) game/potholez.c -o $(BUILD)/potholez
 
 # Unit tests
 
-test_arena: build/test_arena
-build/test_arena: tests/test_arena.c util/arena.h | build
-	$(CC) $(CFLAGS) tests/test_arena.c -o build/test_arena
+test_arena: $(BUILD)/test_arena
+$(BUILD)/test_arena: tests/test_arena.c util/arena.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_arena.c -o $(BUILD)/test_arena
 
-test_bloom: build/test_bloom
-build/test_bloom: tests/test_bloom.c dsa/bloom.h | build
-	$(CC) $(CFLAGS) tests/test_bloom.c -o build/test_bloom -lm
+test_bloom: $(BUILD)/test_bloom
+$(BUILD)/test_bloom: tests/test_bloom.c dsa/bloom.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_bloom.c -o $(BUILD)/test_bloom -lm
 
-test_csv: build/test_csv
-build/test_csv: tests/test_csv.c util/csv.h util/filez.h util/stringz.h | build
-	$(CC) $(CFLAGS) tests/test_csv.c -o build/test_csv
+test_csv: $(BUILD)/test_csv
+$(BUILD)/test_csv: tests/test_csv.c util/csv.h util/filez.h util/stringz.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_csv.c -o $(BUILD)/test_csv
 
-test_fifo: build/test_fifo
-build/test_fifo: tests/test_fifo.c dsa/fifo.h | build
-	$(CC) $(CFLAGS) tests/test_fifo.c -o build/test_fifo
+test_fifo: $(BUILD)/test_fifo
+$(BUILD)/test_fifo: tests/test_fifo.c dsa/fifo.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_fifo.c -o $(BUILD)/test_fifo
 
-test_filez: build/test_filez
-build/test_filez: tests/test_filez.c util/filez.h util/stringz.h | build
-	$(CC) $(CFLAGS) tests/test_filez.c -o build/test_filez
+test_filez: $(BUILD)/test_filez
+$(BUILD)/test_filez: tests/test_filez.c util/filez.h util/stringz.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_filez.c -o $(BUILD)/test_filez
 
-test_hashmap: build/test_hashmap
-build/test_hashmap: tests/test_hashmap.c dsa/hashmap.h | build
-	$(CC) $(CFLAGS) tests/test_hashmap.c -o build/test_hashmap
+test_hashmap: $(BUILD)/test_hashmap
+$(BUILD)/test_hashmap: tests/test_hashmap.c dsa/hashmap.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_hashmap.c -o $(BUILD)/test_hashmap
 
-test_linkedlist: build/test_linkedlist
-build/test_linkedlist: tests/test_linkedlist.c dsa/linkedlist.h dsa/fifo.h | build
-	$(CC) $(CFLAGS) tests/test_linkedlist.c -o build/test_linkedlist
+test_linkedlist: $(BUILD)/test_linkedlist
+$(BUILD)/test_linkedlist: tests/test_linkedlist.c dsa/linkedlist.h dsa/fifo.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_linkedlist.c -o $(BUILD)/test_linkedlist
 
-test_pool: build/test_pool
-build/test_pool: tests/test_pool.c util/pool.h dsa/fifo.h | build
-	$(CC) $(CFLAGS) tests/test_pool.c -o build/test_pool
+test_pool: $(BUILD)/test_pool
+$(BUILD)/test_pool: tests/test_pool.c util/pool.h dsa/fifo.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_pool.c -o $(BUILD)/test_pool
 
-test_socket: build/test_socket
-build/test_socket: tests/test_socket.c net/socket.h | build
-	$(CC) $(CFLAGS) tests/test_socket.c -o build/test_socket
+test_socket: $(BUILD)/test_socket
+$(BUILD)/test_socket: tests/test_socket.c net/socket.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_socket.c -o $(BUILD)/test_socket
 
-test_stringz: build/test_stringz
-build/test_stringz: tests/test_stringz.c util/stringz.h | build
-	$(CC) $(CFLAGS) tests/test_stringz.c -o build/test_stringz
+test_stringz: $(BUILD)/test_stringz
+$(BUILD)/test_stringz: tests/test_stringz.c util/stringz.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_stringz.c -o $(BUILD)/test_stringz
 
-test_vector: build/test_vector
-build/test_vector: tests/test_vector.c dsa/vector.h | build
-	$(CC) $(CFLAGS) tests/test_vector.c -o build/test_vector
+test_vector: $(BUILD)/test_vector
+$(BUILD)/test_vector: tests/test_vector.c dsa/vector.h | $(BUILD)
+	$(CC) $(CFLAGS) tests/test_vector.c -o $(BUILD)/test_vector
 
 # C benchmarks
 
--include $(wildcard build/bench_*.d)
+-include $(wildcard $(BUILD)/bench_*.d)
 
-build/bench_main.o: perfo/c/bench_main_linux.c perfo/c/bench.h Makefile | build
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) -c perfo/c/bench_main_linux.c -o build/bench_main.o
+$(BUILD)/bench_main.o: perfo/c/bench_main_linux.c perfo/c/bench.h Makefile | $(BUILD)
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) -c perfo/c/bench_main_linux.c -o $(BUILD)/bench_main.o
 
-build/bench_arena: perfo/c/bench_arena.c util/arena.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_arena.c build/bench_main.o -o build/bench_arena
+$(BUILD)/bench_arena: perfo/c/bench_arena.c util/arena.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_arena.c $(BUILD)/bench_main.o -o $(BUILD)/bench_arena
 
-build/bench_csv: perfo/c/bench_csv.c util/csv.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_csv.c build/bench_main.o -o build/bench_csv
+$(BUILD)/bench_csv: perfo/c/bench_csv.c util/csv.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_csv.c $(BUILD)/bench_main.o -o $(BUILD)/bench_csv
 
-build/bench_fifo: perfo/c/bench_fifo.c dsa/fifo.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_fifo.c build/bench_main.o -o build/bench_fifo
+$(BUILD)/bench_fifo: perfo/c/bench_fifo.c dsa/fifo.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_fifo.c $(BUILD)/bench_main.o -o $(BUILD)/bench_fifo
 
-build/bench_filez: perfo/c/bench_filez.c util/filez.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_filez.c build/bench_main.o -o build/bench_filez
+$(BUILD)/bench_filez: perfo/c/bench_filez.c util/filez.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_filez.c $(BUILD)/bench_main.o -o $(BUILD)/bench_filez
 
-build/bench_hashmap: perfo/c/bench_hashmap.c dsa/hashmap.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_hashmap.c build/bench_main.o -o build/bench_hashmap
+$(BUILD)/bench_hashmap: perfo/c/bench_hashmap.c dsa/hashmap.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_hashmap.c $(BUILD)/bench_main.o -o $(BUILD)/bench_hashmap
 
-build/bench_linkedlist: perfo/c/bench_linkedlist.c dsa/linkedlist.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_linkedlist.c build/bench_main.o -o build/bench_linkedlist
+$(BUILD)/bench_linkedlist: perfo/c/bench_linkedlist.c dsa/linkedlist.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_linkedlist.c $(BUILD)/bench_main.o -o $(BUILD)/bench_linkedlist
 
-build/bench_pool: perfo/c/bench_pool.c util/pool.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_pool.c build/bench_main.o -o build/bench_pool
+$(BUILD)/bench_pool: perfo/c/bench_pool.c util/pool.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_pool.c $(BUILD)/bench_main.o -o $(BUILD)/bench_pool
 
-build/bench_socket: perfo/c/bench_socket.c net/socket.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_socket.c build/bench_main.o -o build/bench_socket
+$(BUILD)/bench_socket: perfo/c/bench_socket.c net/socket.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_socket.c $(BUILD)/bench_main.o -o $(BUILD)/bench_socket
 
-build/bench_stringz: perfo/c/bench_stringz.c util/stringz.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_stringz.c build/bench_main.o -o build/bench_stringz
+$(BUILD)/bench_stringz: perfo/c/bench_stringz.c util/stringz.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_stringz.c $(BUILD)/bench_main.o -o $(BUILD)/bench_stringz
 
-build/bench_vector: perfo/c/bench_vector.c dsa/vector.h build/bench_main.o
-	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_vector.c build/bench_main.o -o build/bench_vector
+$(BUILD)/bench_vector: perfo/c/bench_vector.c dsa/vector.h $(BUILD)/bench_main.o
+	$(CC) $(CFLAGS) $(BENCH_FLAGS) perfo/c/bench_vector.c $(BUILD)/bench_main.o -o $(BUILD)/bench_vector
 
 # C++ benchmarks
 
-build/bench_arena_cpp: perfo/cpp/bench_arena.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_arena.cpp build/bench_main.o -o build/bench_arena_cpp
+$(BUILD)/bench_arena_cpp: perfo/cpp/bench_arena.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_arena.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_arena_cpp
 
-build/bench_fifo_cpp: perfo/cpp/bench_fifo.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_fifo.cpp build/bench_main.o -o build/bench_fifo_cpp
+$(BUILD)/bench_fifo_cpp: perfo/cpp/bench_fifo.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_fifo.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_fifo_cpp
 
-build/bench_filez_cpp: perfo/cpp/bench_filez.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_filez.cpp build/bench_main.o -o build/bench_filez_cpp
+$(BUILD)/bench_filez_cpp: perfo/cpp/bench_filez.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_filez.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_filez_cpp
 
-build/bench_hashmap_cpp: perfo/cpp/bench_hashmap.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_hashmap.cpp build/bench_main.o -o build/bench_hashmap_cpp
+$(BUILD)/bench_hashmap_cpp: perfo/cpp/bench_hashmap.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_hashmap.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_hashmap_cpp
 
-build/bench_linkedlist_cpp: perfo/cpp/bench_linkedlist.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_linkedlist.cpp build/bench_main.o -o build/bench_linkedlist_cpp
+$(BUILD)/bench_linkedlist_cpp: perfo/cpp/bench_linkedlist.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_linkedlist.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_linkedlist_cpp
 
-build/bench_pool_cpp: perfo/cpp/bench_pool.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_pool.cpp build/bench_main.o -o build/bench_pool_cpp
+$(BUILD)/bench_pool_cpp: perfo/cpp/bench_pool.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_pool.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_pool_cpp
 
-build/bench_stringz_cpp: private CXXSTD = -std=c++23
-build/bench_stringz_cpp: perfo/cpp/bench_stringz.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_stringz.cpp build/bench_main.o -o build/bench_stringz_cpp
+$(BUILD)/bench_stringz_cpp: private CXXSTD = -std=c++23
+$(BUILD)/bench_stringz_cpp: perfo/cpp/bench_stringz.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_stringz.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_stringz_cpp
 
-build/bench_vector_cpp: perfo/cpp/bench_vector.cpp build/bench_main.o
-	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_vector.cpp build/bench_main.o -o build/bench_vector_cpp
+$(BUILD)/bench_vector_cpp: perfo/cpp/bench_vector.cpp $(BUILD)/bench_main.o
+	$(CXX) $(CXXFLAGS) $(BENCH_FLAGS) perfo/cpp/bench_vector.cpp $(BUILD)/bench_main.o -o $(BUILD)/bench_vector_cpp
 
 # Go benchmarks
 
-build/bench_csv_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/csv/bench_csv.go | build
-	$(GO) build -o build/bench_csv_go ./perfo/go/csv
+$(BUILD)/bench_csv_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/csv/bench_csv.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_csv_go ./perfo/go/csv
 
-build/bench_fifo_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/fifo/bench_fifo.go | build
-	$(GO) build -o build/bench_fifo_go ./perfo/go/fifo
+$(BUILD)/bench_fifo_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/fifo/bench_fifo.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_fifo_go ./perfo/go/fifo
 
-build/bench_filez_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/filez/bench_filez.go | build
-	$(GO) build -o build/bench_filez_go ./perfo/go/filez
+$(BUILD)/bench_filez_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/filez/bench_filez.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_filez_go ./perfo/go/filez
 
-build/bench_hashmap_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/hashmap/bench_hashmap.go | build
-	$(GO) build -o build/bench_hashmap_go ./perfo/go/hashmap
+$(BUILD)/bench_hashmap_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/hashmap/bench_hashmap.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_hashmap_go ./perfo/go/hashmap
 
-build/bench_linkedlist_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/linkedlist/bench_linkedlist.go | build
-	$(GO) build -o build/bench_linkedlist_go ./perfo/go/linkedlist
+$(BUILD)/bench_linkedlist_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/linkedlist/bench_linkedlist.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_linkedlist_go ./perfo/go/linkedlist
 
-build/bench_pool_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/pool/bench_pool.go | build
-	$(GO) build -o build/bench_pool_go ./perfo/go/pool
+$(BUILD)/bench_pool_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/pool/bench_pool.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_pool_go ./perfo/go/pool
 
-build/bench_socket_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/socket/bench_socket.go | build
-	$(GO) build -o build/bench_socket_go ./perfo/go/socket
+$(BUILD)/bench_socket_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/socket/bench_socket.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_socket_go ./perfo/go/socket
 
-build/bench_stringz_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/stringz/bench_stringz.go | build
-	$(GO) build -o build/bench_stringz_go ./perfo/go/stringz
+$(BUILD)/bench_stringz_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/stringz/bench_stringz.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_stringz_go ./perfo/go/stringz
 
-build/bench_vector_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/vector/bench_vector.go | build
-	$(GO) build -o build/bench_vector_go ./perfo/go/vector
+$(BUILD)/bench_vector_go: go.mod perfo/go/internal/bench/bench.go perfo/go/internal/bench/clock_linux.go perfo/go/vector/bench_vector.go | $(BUILD)
+	$(GO) $(BUILD) -o $(BUILD)/bench_vector_go ./perfo/go/vector
