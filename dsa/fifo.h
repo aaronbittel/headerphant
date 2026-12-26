@@ -128,85 +128,27 @@ static inline void fifo_realloc(fifo_t *const fifo) {
     }
 
     size_t new_n = fifo->n * 2;
-
-    if (fifo->len == 0) {
-        void *new_data = realloc(fifo->data, new_n*fifo->elem_s);
-        if (new_data == NULL) {
-            fifo->err = FIFO_ERR_ALLOC;
-            return;
-        }
-        fifo->push_idx = 0;
-        fifo->pop_idx  = 0;
-        fifo->err      = FIFO_ERR_OK;
-        fifo->data     = new_data;
-        fifo->n        = new_n;
+    void *new_data = malloc(new_n*fifo->elem_s);
+    if (new_data == NULL) {
+        fifo->err = FIFO_ERR_ALLOC;
         return;
     }
 
-    if (fifo->len == fifo->n) {
-        assert(fifo->push_idx == fifo->pop_idx);
-        void *new_data = malloc(new_n * fifo->elem_s);
-        if (new_data == NULL) {
-            fifo->err = FIFO_ERR_ALLOC;
-            return;
-        }
-        int c = fifo->len-fifo->pop_idx;
-        char* start_pos = (char*)fifo->data + fifo->pop_idx*fifo->elem_s;
-        memcpy(new_data, start_pos, c * fifo->elem_s);
-        char *next = (char*)new_data + c * fifo->elem_s;
-        memcpy(next, fifo->data, (fifo->len-c)*fifo->elem_s);
-        free(fifo->data);
+    size_t first = fifo->n - fifo->pop_idx;
+    if (first > fifo->len) first = fifo->len;
 
-        fifo->push_idx = fifo->len;
-        fifo->pop_idx  = 0;
-        fifo->err      = FIFO_ERR_OK;
-        fifo->data     = new_data;
-        fifo->n        = new_n;
-        return;
-    }
+    size_t first_bytes = first * fifo->elem_s;
+    size_t second_bytes = (fifo->len - first) * fifo->elem_s;
 
-    if (fifo->push_idx > fifo->pop_idx) {
-        void *new_data = malloc(new_n * fifo->elem_s);
-        if (new_data == NULL) {
-            fifo->err = FIFO_ERR_ALLOC;
-            return;
-        }
+    memcpy(new_data, (char*)fifo->data + fifo->pop_idx * fifo->elem_s, first_bytes);
+    memcpy((char*)new_data + first_bytes, fifo->data, second_bytes);
+    free(fifo->data);
 
-        int c = fifo->push_idx - fifo->pop_idx;
-        void *pos = (char*)fifo->data + fifo->pop_idx * fifo->elem_s;
-        memcpy(new_data, pos, c * fifo->elem_s);
-        free(fifo->data);
-
-        fifo->push_idx = fifo->len;
-        fifo->pop_idx  = 0;
-        fifo->err      = FIFO_ERR_OK;
-        fifo->data     = new_data;
-        fifo->n        = new_n;
-        return;
-    } else {
-        void *new_data = malloc(new_n * fifo->elem_s);
-        if (new_data == NULL) {
-            fifo->err = FIFO_ERR_ALLOC;
-            return;
-        }
-
-        int c1 = (fifo->n - fifo->pop_idx);
-        int c1_bytes = c1 * fifo->elem_s;
-        void *pop_pos = (char*)fifo->data + c1_bytes;
-        memcpy(new_data, pop_pos, c1_bytes);
-        void *new_pos = (char*) new_data + c1_bytes;
-        int c2 = fifo->push_idx;
-        int c2_bytes = c2 * fifo->elem_s;
-        memcpy(new_pos, fifo->data, c2_bytes);
-
-        free(fifo->data);
-        fifo->push_idx = fifo->len;
-        fifo->pop_idx  = 0;
-        fifo->err      = FIFO_ERR_OK;
-        fifo->data     = new_data;
-        fifo->n        = new_n;
-        return;
-    }
+    fifo->push_idx = fifo->len;
+    fifo->pop_idx  = 0;
+    fifo->err      = FIFO_ERR_OK;
+    fifo->data     = new_data;
+    fifo->n        = new_n;
 }
 
 /**
